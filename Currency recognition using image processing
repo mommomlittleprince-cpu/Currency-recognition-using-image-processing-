@@ -1,0 +1,34 @@
+import cv2
+import numpy as np
+
+# Load input currency image
+img = cv2.imread('currency.jpg')
+gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+
+# Feature extraction using ORB
+orb = cv2.ORB_create()
+kp1, des1 = orb.detectAndCompute(gray, None)
+
+# Load reference images (example: 10, 50, 100 rupee)
+notes = {
+    "10_Rupee": "ref_10.jpg",
+    "50_Rupee": "ref_50.jpg",
+    "100_Rupee": "ref_100.jpg"
+}
+
+bf = cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=True)
+best_match = None
+max_matches = 0
+
+for name, path in notes.items():
+    ref = cv2.imread(path, 0)
+    kp2, des2 = orb.detectAndCompute(ref, None)
+    matches = bf.match(des1, des2)
+    if len(matches) > max_matches:
+        max_matches = len(matches)
+        best_match = name
+
+print("Detected Currency:", best_match)
+cv2.imshow("Input Image", img)
+cv2.waitKey(0)
+cv2.destroyAllWindows()
